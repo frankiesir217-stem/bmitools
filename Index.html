@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BMI 計算器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+    <main class="w-full max-w-md">
+      <section class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+        <header class="mb-6">
+          <h1 class="text-2xl md:text-3xl font-bold text-gray-900 text-center">
+            BMI 計算器
+          </h1>
+          <p class="mt-2 text-sm text-gray-600 text-center">
+            輸入身高與體重，立即得到健康狀態評估
+          </p>
+        </header>
+
+        <form id="bmiForm" class="space-y-4">
+          <div>
+            <label for="heightCm" class="block text-sm font-medium text-gray-700"
+              >身高（cm）</label
+            >
+            <input
+              id="heightCm"
+              name="heightCm"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="例如：170"
+              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label for="weightKg" class="block text-sm font-medium text-gray-700"
+              >體重（kg）</label
+            >
+            <input
+              id="weightKg"
+              name="weightKg"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="例如：65"
+              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-white font-semibold shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition"
+          >
+            計算 BMI
+          </button>
+
+          <p
+            id="errorBox"
+            class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+            role="alert"
+          ></p>
+
+          <div
+            id="resultBox"
+            class="hidden pt-2"
+            aria-live="polite"
+          >
+            <div class="text-center">
+              <div class="text-sm text-gray-600">你的 BMI 值</div>
+              <div class="mt-1 text-4xl md:text-5xl font-extrabold text-gray-900">
+                <span id="bmiValue">0.0</span>
+              </div>
+              <div class="mt-2 text-gray-700 text-base">
+                健康狀態：
+                <span id="bmiStatus" class="font-semibold text-gray-900"
+                  >-</span
+                >
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("bmiForm");
+      const heightInput = document.getElementById("heightCm");
+      const weightInput = document.getElementById("weightKg");
+      const errorBox = document.getElementById("errorBox");
+      const resultBox = document.getElementById("resultBox");
+      const bmiValueEl = document.getElementById("bmiValue");
+      const bmiStatusEl = document.getElementById("bmiStatus");
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.remove("hidden");
+        resultBox.classList.add("hidden");
+      }
+
+      function hideError() {
+        errorBox.textContent = "";
+        errorBox.classList.add("hidden");
+      }
+
+      function parsePositiveNumber(rawValue) {
+        // 允許使用逗號或小數點當作小數分隔符號
+        const value = String(rawValue ?? "")
+          .trim()
+          .replace(/,/g, ".");
+
+        // 僅允許數字與單一小數點
+        if (!value || !/^\d+(\.\d+)?$/.test(value)) return NaN;
+        const num = Number(value);
+        if (!Number.isFinite(num) || num <= 0) return NaN;
+        return num;
+      }
+
+      function getStatus(bmi) {
+        if (bmi < 18.5) return "體重過輕";
+        if (bmi < 24.9) return "正常";
+        if (bmi < 29.9) return "過重";
+        return "肥胖";
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        hideError();
+
+        const heightCm = parsePositiveNumber(heightInput.value);
+        const weightKg = parsePositiveNumber(weightInput.value);
+
+        if (!Number.isFinite(heightCm) && !Number.isFinite(weightKg)) {
+          showError("請輸入有效的身高與體重數值（必須為大於 0 的數字）。");
+          return;
+        }
+
+        if (!Number.isFinite(heightCm)) {
+          showError("請輸入有效的身高（cm）數值（必須為大於 0 的數字）。");
+          return;
+        }
+
+        if (!Number.isFinite(weightKg)) {
+          showError("請輸入有效的體重（kg）數值（必須為大於 0 的數字）。");
+          return;
+        }
+
+        const heightM = heightCm / 100;
+        const bmi = weightKg / (heightM * heightM);
+
+        if (!Number.isFinite(bmi) || bmi <= 0) {
+          showError("計算失敗：請確認輸入數值是否正確。");
+          return;
+        }
+
+        bmiValueEl.textContent = bmi.toFixed(1);
+        bmiStatusEl.textContent = getStatus(bmi);
+        resultBox.classList.remove("hidden");
+      });
+    </script>
+  </body>
+</html>
